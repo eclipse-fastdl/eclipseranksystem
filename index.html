@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Teste de MOTD</title>
+<style type="text/css">
+body { background: #14181c; color: #dddddd; font-family: Arial, Verdana, sans-serif; font-size: 13px; margin: 12px; }
+h3 { margin: 0 0 8px 0; color: #ffffff; }
+p { margin: 5px 0; }
+.ok { color: #66cc66; font-weight: bold; }
+.bad { color: #ee6666; font-weight: bold; }
+.dim { color: #889099; font-size: 11px; }
+input { background: #222a31; color: #ffffff; border: 1px solid #556270; padding: 3px; }
+hr { border: 0; border-top: 1px solid #333c45; margin: 10px 0; }
+</style>
+</head>
+<body>
+<h3>Teste de MOTD</h3>
+
+<p>1. HTML e CSS: <span class="ok">OK</span> <span class="dim">(voce esta vendo esta pagina)</span></p>
+<p>2. JavaScript: <span id="js" class="bad">NAO EXECUTOU</span></p>
+<p>3. Protocolo da pagina: <span id="proto" class="dim">?</span></p>
+<p>4. Requisicao HTTPS pelo JavaScript: <span id="xhr" class="dim">aguardando...</span></p>
+
+<hr>
+<p>5. Digitacao (clique nos campos e digite):</p>
+<p>Texto: <input type="text" id="t" maxlength="20" size="18"></p>
+<p>Senha: <input type="password" id="p" maxlength="32" size="18"></p>
+<p>Caracteres no texto: <span id="tl" class="ok">0</span> &nbsp; na senha: <span id="pl" class="ok">0</span></p>
+<p class="dim">Se os numeros nao mudam ao digitar, o MOTD deste cliente nao aceita teclado.</p>
+
+<hr>
+<p class="dim">Cliente: <span id="ua"></span></p>
+
+<script type="text/javascript">
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, text, cls) { var e = $(id); e.innerHTML = text; e.className = cls; }
+
+  set("js", "OK", "ok");
+  set("proto", location.protocol + " " + (location.protocol === "https:" ? "(seguro)" : "(sem criptografia)"), "dim");
+  $("ua").innerHTML = (navigator.userAgent || "?") + (document.documentMode ? " | documentMode " + document.documentMode : "");
+
+  // Teste de requisicao HTTPS (GitHub API permite CORS e responde texto simples).
+  try {
+    var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject("Microsoft.XMLHTTP");
+    x.open("GET", "https://api.github.com/zen", true);
+    x.onreadystatechange = function () {
+      if (x.readyState === 4) {
+        if (x.status === 200) set("xhr", "OK", "ok");
+        else set("xhr", "FALHOU (status " + x.status + ")", "bad");
+      }
+    };
+    x.send(null);
+  } catch (e) {
+    set("xhr", "FALHOU (" + e + ")", "bad");
+  }
+
+  // Leitura periodica: motores antigos nem sempre disparam oninput/onkeyup.
+  setInterval(function () {
+    $("tl").innerHTML = $("t").value.length;
+    $("pl").innerHTML = $("p").value.length;
+  }, 250);
+})();
+</script>
+</body>
+</html>
