@@ -1,66 +1,105 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>Teste de MOTD</title>
-<style type="text/css">
-body { background: #14181c; color: #dddddd; font-family: Arial, Verdana, sans-serif; font-size: 13px; margin: 12px; }
-h3 { margin: 0 0 8px 0; color: #ffffff; }
-p { margin: 5px 0; }
-.ok { color: #66cc66; font-weight: bold; }
-.bad { color: #ee6666; font-weight: bold; }
-.dim { color: #889099; font-size: 11px; }
-input { background: #222a31; color: #ffffff; border: 1px solid #556270; padding: 3px; }
-hr { border: 0; border-top: 1px solid #333c45; margin: 10px 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking - Eclipse ZE</title>
+<style>
+  :root { --bg:#0e1115; --card:#161b22; --line:#2a313a; --txt:#d8dde3; --dim:#8b949e; --gold:#ffaa00; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 Arial, Helvetica, sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:18px 12px 40px; }
+  h1 { margin:0 0 4px; font-size:22px; color:var(--gold); }
+  .sub { color:var(--dim); font-size:12px; margin-bottom:14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; min-width:560px; }
+  th, td { padding:8px 10px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--gold); font-size:12px; text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--gold); }
+  td.n { text-align:left; max-width:240px; overflow:hidden; text-overflow:ellipsis; }
+  tr:last-child td { border-bottom:0; }
+  tr.t1 td { color:var(--gold); font-weight:bold; background:#241a08; }
+  .msg { padding:22px; text-align:center; color:var(--dim); }
+  .err { color:#ee6666; }
 </style>
 </head>
 <body>
-<h3>Teste de MOTD</h3>
+<div class="wrap">
+  <h1 id="srv">Ranking</h1>
+  <div class="sub" id="info">Carregando...</div>
+  <div class="box"><div id="out" class="msg">Carregando...</div></div>
+</div>
 
-<p>1. HTML e CSS: <span class="ok">OK</span> <span class="dim">(voce esta vendo esta pagina)</span></p>
-<p>2. JavaScript: <span id="js" class="bad">NAO EXECUTOU</span></p>
-<p>3. Protocolo da pagina: <span id="proto" class="dim">?</span></p>
-<p>4. Requisicao HTTPS pelo JavaScript: <span id="xhr" class="dim">aguardando...</span></p>
-
-<hr>
-<p>5. Digitacao (clique nos campos e digite):</p>
-<p>Texto: <input type="text" id="t" maxlength="20" size="18"></p>
-<p>Senha: <input type="password" id="p" maxlength="32" size="18"></p>
-<p>Caracteres no texto: <span id="tl" class="ok">0</span> &nbsp; na senha: <span id="pl" class="ok">0</span></p>
-<p class="dim">Se os numeros nao mudam ao digitar, o MOTD deste cliente nao aceita teclado.</p>
-
-<hr>
-<p class="dim">Cliente: <span id="ua"></span></p>
-
-<script type="text/javascript">
+<script>
 (function () {
+  // Arquivo gravado pelo servidor (plugin ze_rank_export) na branch "data".
+  var URL = "https://raw.githubusercontent.com/eclipse-fastdl/eclipseranksystem/data/top.json";
+  var REFRESH_MS = 60000;
+
   function $(id) { return document.getElementById(id); }
-  function set(id, text, cls) { var e = $(id); e.innerHTML = text; e.className = cls; }
-
-  set("js", "OK", "ok");
-  set("proto", location.protocol + " " + (location.protocol === "https:" ? "(seguro)" : "(sem criptografia)"), "dim");
-  $("ua").innerHTML = (navigator.userAgent || "?") + (document.documentMode ? " | documentMode " + document.documentMode : "");
-
-  // Teste de requisicao HTTPS (GitHub API permite CORS e responde texto simples).
-  try {
-    var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject("Microsoft.XMLHTTP");
-    x.open("GET", "https://api.github.com/zen", true);
-    x.onreadystatechange = function () {
-      if (x.readyState === 4) {
-        if (x.status === 200) set("xhr", "OK", "ok");
-        else set("xhr", "FALHOU (status " + x.status + ")", "bad");
-      }
-    };
-    x.send(null);
-  } catch (e) {
-    set("xhr", "FALHOU (" + e + ")", "bad");
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function ago(ts) {
+    var s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+    if (s < 90) return "agora ha pouco";
+    if (s < 5400) return "ha " + Math.round(s / 60) + " min";
+    return "ha " + Math.round(s / 3600) + " h";
+  }
+  function cell(tr, text, cls) {
+    var td = document.createElement("td");
+    td.textContent = text;            // textContent: nunca interpreta HTML (nome de jogador e dado nao confiavel)
+    if (cls) td.className = cls;
+    tr.appendChild(td);
   }
 
-  // Leitura periodica: motores antigos nem sempre disparam oninput/onkeyup.
-  setInterval(function () {
-    $("tl").innerHTML = $("t").value.length;
-    $("pl").innerHTML = $("p").value.length;
-  }, 250);
+  function render(d) {
+    $("srv").textContent = d.server || "Ranking";
+    $("info").textContent = "Atualizado " + ago(d.updated) + " | Online: " + d.online + "/" + d.max + " | Jogadores no ranking: " + num(d.total);
+
+    var t = document.createElement("table");
+    var head = document.createElement("tr");
+    var cols = ["#", "Jogador", "Nivel", "XP", "Mortes zumbi", "Infeccoes", "Mortes", "Infectado", "Fugas"];
+    for (var i = 0; i < cols.length; i++) { var th = document.createElement("th"); th.textContent = cols[i]; head.appendChild(th); }
+    t.appendChild(head);
+
+    for (var j = 0; j < d.top.length; j++) {
+      var p = d.top[j], tr = document.createElement("tr");
+      if (j === 0) tr.className = "t1";
+      cell(tr, p.rank);
+      cell(tr, p.name, "n");
+      cell(tr, p.level);
+      cell(tr, num(p.xp));
+      cell(tr, num(p.kills));
+      cell(tr, num(p.infects));
+      cell(tr, num(p.deaths));
+      cell(tr, num(p.infected));
+      cell(tr, num(p.escapes));
+      t.appendChild(tr);
+    }
+    var out = $("out");
+    out.className = "";
+    out.innerHTML = "";
+    out.appendChild(t);
+  }
+
+  function fail(text) {
+    var out = $("out");
+    out.className = "msg err";
+    out.textContent = text;
+  }
+
+  function load() {
+    var x = new XMLHttpRequest();
+    x.open("GET", URL + "?t=" + Date.now(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status !== 200) { fail("Ranking indisponivel no momento."); return; }
+      try { render(JSON.parse(x.responseText)); }
+      catch (e) { fail("Ranking indisponivel no momento."); }
+    };
+    x.send(null);
+  }
+
+  load();
+  setInterval(load, REFRESH_MS);
 })();
 </script>
 </body>
