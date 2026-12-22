@@ -1,106 +1,348 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
+<html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://raw.githubusercontent.com">
+<meta name="referrer" content="no-referrer">
 <title>Ranking - Eclipse ZE</title>
 <style>
-  :root { --bg:#0e1115; --card:#161b22; --line:#2a313a; --txt:#d8dde3; --dim:#8b949e; --gold:#ffaa00; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 Arial, Helvetica, sans-serif; }
-  .wrap { max-width:900px; margin:0 auto; padding:18px 12px 40px; }
-  h1 { margin:0 0 4px; font-size:22px; color:var(--gold); }
-  .sub { color:var(--dim); font-size:12px; margin-bottom:14px; }
-  .box { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; min-width:560px; }
-  th, td { padding:8px 10px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; }
-  th { color:var(--gold); font-size:12px; text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--gold); }
-  td.n { text-align:left; max-width:240px; overflow:hidden; text-overflow:ellipsis; }
-  tr:last-child td { border-bottom:0; }
-  tr.t1 td { color:var(--gold); font-weight:bold; background:#241a08; }
-  .msg { padding:22px; text-align:center; color:var(--dim); }
-  .err { color:#ee6666; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1 id="srv">Ranking</h1>
-  <div class="sub" id="info">Carregando...</div>
-  <div class="box"><div id="out" class="msg">Carregando...</div></div>
-</div>
+body{margin:0;background:#0f0c0a;color:#e4dac3;font-family:Tahoma,Verdana,Arial,sans-serif;font-size:12px}
+a{color:#d9b25a;text-decoration:none}
+a:hover{color:#fff;text-decoration:underline}
+img{border:0}
+table{border-collapse:collapse}
+.ban{display:block;width:100%}
+.in{padding:10px 14px 4px 14px}
+h1{margin:0 0 4px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#f1e8d2}
+h2{margin:0 0 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#f1e8d2}
+.s{color:#9a8f7a;font-size:12px;margin-bottom:10px}
+.d{color:#8d8370;font-size:11px;margin-top:10px}
+.sp{font-size:1px;line-height:1px;height:8px}
+td.bc{padding:0 3px 0 0}
+a.bt{display:block;text-align:center;padding:7px 10px;background:#2b1f15;color:#e4dac3;font-weight:bold;font-size:12px;border:2px solid;border-color:#8a6b34 #0b0806 #0b0806 #8a6b34;text-decoration:none}
+a.bt:hover{background:#3b2a1b;color:#fff;text-decoration:none}
+a.bt:active{border-color:#0b0806 #8a6b34 #8a6b34 #0b0806}
+a.bt.pr{background:#7e1710;color:#fff;border-color:#c8352a #2a0805 #2a0805 #c8352a}
+a.bt.pr:hover{background:#9a1d14}
+a.bt.on{background:#120d09;color:#d9b25a;border-color:#0b0806 #6b5532 #6b5532 #0b0806}
+a.bt.sm{padding:4px 8px;font-size:11px}
+input.t{width:95%;background:#0b0806;color:#f1e8d2;border:2px solid;border-color:#0b0806 #6b5532 #6b5532 #0b0806;padding:6px;font-size:13px;font-family:Tahoma,Verdana,Arial,sans-serif}
+input.b{margin-top:12px;background:#7e1710;color:#fff;border:2px solid;border-color:#c8352a #2a0805 #2a0805 #c8352a;padding:8px 20px;font-size:13px;font-weight:bold;cursor:pointer;font-family:Tahoma,Verdana,Arial,sans-serif}
+input.b:hover{background:#9a1d14}
+input.q{background:#0b0806;color:#f1e8d2;border:2px solid;border-color:#0b0806 #6b5532 #6b5532 #0b0806;padding:5px 7px;font-size:13px;width:92%;font-family:Tahoma,Verdana,Arial,sans-serif}
+input.go{background:#2b1f15;color:#e4dac3;border:2px solid;border-color:#8a6b34 #0b0806 #0b0806 #8a6b34;padding:5px 12px;font-size:12px;font-weight:bold;cursor:pointer;font-family:Tahoma,Verdana,Arial,sans-serif}
+label{display:block;margin:8px 0 3px 0;color:#b3a78e;font-size:12px}
+label.c{display:block;margin:12px 0 0 0;color:#b3a78e;font-size:12px}
+table.f{width:100%;border-collapse:separate;border-spacing:10px 0}
+td.col{width:50%;vertical-align:top;background:#17120e;border:1px solid #3a2e22;border-top:3px solid #8a6b34;padding:12px}
+.err{background:#2a0e0b;border:1px solid #7e1710;border-left:5px solid #c8352a;color:#f0bdb5;padding:9px 10px;margin-bottom:10px}
+.ok{background:#17200f;border:1px solid #4a5a28;border-left:5px solid #7d8a45;color:#d4e0b0;padding:10px;margin-bottom:10px}
+.plate{background:#17120e;border:1px solid #3a2e22}
+td.ic{background:#1a1410;width:1%;padding:6px;text-align:center;vertical-align:middle}
+.pn{font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#f1e8d2;margin:0}
+.pt{font-size:13px;margin-top:3px}
+.tag{display:inline;padding:2px 7px;font-size:11px;font-weight:bold;background:#2b1f15;color:#e4dac3;border:1px solid;border-color:#8a6b34 #0b0806 #0b0806 #8a6b34;margin-right:5px}
+.tag.vp{background:#c19a3b;color:#1a1208;border-color:#f0d27a #6b5220 #6b5220 #f0d27a}
+.tag.a{background:#4a5a28;color:#eaf2cf;border-color:#8a9d52 #222b10 #222b10 #8a9d52}
+table.xp{width:100%;border:1px solid #3a2e22;background:#0b0806}
+td.xf{background:#c19a3b;height:12px;font-size:1px;line-height:1px;border-right:1px solid #f0d27a}
+td.xe{background:#0b0806;height:12px;font-size:1px;line-height:1px}
+table.tr{width:100%;border-collapse:separate;border-spacing:2px 0}
+td.tk{height:9px;font-size:1px;line-height:1px;background:#241b14}
+td.tk.dn{background:#8a6b34}
+td.tk.nw{background:#c8352a}
+table.g{width:100%;border-collapse:separate;border-spacing:5px}
+td.tile{width:25%;background:#17120e;border:1px solid #3a2e22;border-top:3px solid #6b5532;padding:8px 10px;vertical-align:top}
+td.tile.w3{width:33%}
+td.tile.hi{border-top-color:#c19a3b}
+td.tile.rd{border-top-color:#c8352a}
+.k{color:#9a8f7a;font-size:11px}
+.v{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#f1e8d2;margin-top:3px}
+.v small{font-size:11px;color:#9a8f7a;font-family:Tahoma,Verdana,Arial,sans-serif}
+table.r{width:100%;border:1px solid #3a2e22}
+table.r th{background:#241b14;color:#9a8f7a;font-size:11px;font-weight:bold;text-align:center;padding:7px 5px;border-bottom:2px solid #6b5532}
+table.r th a{color:#b3a78e}
+table.r th.on{border-bottom-color:#c19a3b;background:#2c2015}
+table.r th.on a{color:#f0c75a}
+table.r td{padding:5px;text-align:center;border-bottom:1px solid #2a2118;background:#17120e;color:#d6cbb2}
+table.r tr.z td{background:#1c1611}
+table.r tr.hl td{background:#32250f;color:#f6e7bd}
+table.r td.pl{background:#1a1410;padding:3px 4px;width:1%}
+table.r td.ps{width:1%;font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#c19a3b}
+table.r td.nm{text-align:left;padding-left:8px}
+table.r td.nm a{color:#f1e8d2;font-weight:bold;font-size:13px}
+table.r td.st{color:#e4dac3}
+table.r td.so{color:#f0c75a;font-weight:bold}
+.sub{font-size:11px;color:#9a8f7a;font-weight:normal}
+table.pod{width:100%;border-collapse:separate;border-spacing:5px}
+td.pd{background:#17120e;border:1px solid #3a2e22;text-align:center;padding:10px 6px;vertical-align:bottom}
+td.pd.p1{border:2px solid #c19a3b;background:#1a1410;padding-bottom:14px}
+td.pd.p2{border-top:3px solid #d8d0b8}
+td.pd.p3{border-top:3px solid #a8672f}
+td.pd .pos{font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#c19a3b}
+td.pd a.who{color:#f1e8d2;font-weight:bold;font-size:14px}
+table.hr{width:100%;border:1px solid #3a2e22}
+table.hr td{border-bottom:1px solid #2a2118;padding:6px 10px;background:#17120e;vertical-align:middle}
+table.hr td.ic{padding:6px}
+table.hr tr.me td{background:#32250f}
+.lv{font-size:11px;color:#9a8f7a}
+.fr{font-style:italic;color:#b3a78e;margin-top:3px}
 
+.wrap{max-width:820px;margin:0 auto}
+.langs{text-align:right;padding:6px 10px}.langs a{margin-left:10px;font-weight:bold}.langs a.on{color:#fff;text-decoration:underline}
+.scroll{overflow-x:auto}
+select.q{width:auto;margin-top:6px}
+@media(max-width:560px){table.g,table.g tbody{display:block}table.g tr{display:flex;flex-wrap:wrap}td.tile,td.tile.w3{width:auto;flex:1 1 40%;margin:2px}}
+</style></head>
+<body><div class="wrap" id="app"></div>
 <script>
 (function () {
-  // Arquivo gravado pelo servidor (plugin ze_rank_export) na branch "data".
-  var URL = "https://raw.githubusercontent.com/eclipse-fastdl/eclipseranksystem/data/top.json";
-  var REFRESH_MS = 60000;
+"use strict";
+var DATA_URL = "https://raw.githubusercontent.com/eclipse-fastdl/eclipseranksystem/data/ranking.json";
+var RANKS = [[0, 10, "Iniciante", "Acabou de acordar no mapa errado."], [11, 20, "Normal", "Já sabe correr. Ainda não sabe quando."], [21, 30, "Soldado", "Arma na mão, medo guardado."], [31, 40, "Especialista", "Conhece cada atalho do mapa."], [41, 50, "Super Especialista", "Agora os atalhos é que o conhecem."], [51, 60, "Especialista Avançado", "Escolhe onde a linha vai segurar."], [61, 70, "Líder", "Os outros seguem o barulho dos seus passos."], [71, 80, "Prefeito", "Cuida de uma cidade que já caiu."], [81, 90, "Profissional", "Fez do apocalipse um ofício."], [91, 100, "Heróico", "Voltou para buscar os outros."], [101, 200, "Veterano", "Já viu mais rounds que o servidor tem mapas."], [201, 298, "Guardião", "Ali não passa zumbi. Nem o tempo."], [299, 300, "Supremo", "Quando o eclipse chega, é ele quem decide."]], ACCENT = ["#7b776e", "#7b776e", "#7b776e", "#7d8a45", "#7d8a45", "#7d8a45", "#c19a3b", "#c19a3b", "#d8d0b8", "#c19a3b", "#c8352a", "#c8352a", "#f0c75a"], STR = {"Iniciante": ["Rookie", "Principiante"], "Normal": ["Regular", "Normal"], "Soldado": ["Soldier", "Soldado"], "Especialista": ["Specialist", "Especialista"], "Super Especialista": ["Super Specialist", "Súper Especialista"], "Especialista Avançado": ["Advanced Specialist", "Especialista Avanzado"], "Líder": ["Leader", "Líder"], "Prefeito": ["Mayor", "Alcalde"], "Profissional": ["Professional", "Profesional"], "Heróico": ["Heroic", "Heroico"], "Veterano": ["Veteran", "Veterano"], "Guardião": ["Guardian", "Guardián"], "Supremo": ["Supreme", "Supremo"], "Acabou de acordar no mapa errado.": ["Just woke up on the wrong map.", "Acaba de despertar en el mapa equivocado."], "Já sabe correr. Ainda não sabe quando.": ["Knows how to run. Not yet when.", "Ya sabe correr. Aún no sabe cuándo."], "Arma na mão, medo guardado.": ["Weapon in hand, fear put away.", "Arma en mano, miedo guardado."], "Conhece cada atalho do mapa.": ["Knows every shortcut on the map.", "Conoce cada atajo del mapa."], "Agora os atalhos é que o conhecem.": ["Now the shortcuts know them.", "Ahora son los atajos los que lo conocen."], "Escolhe onde a linha vai segurar.": ["Chooses where the line will hold.", "Elige dónde resistirá la línea."], "Os outros seguem o barulho dos seus passos.": ["Others follow the sound of their steps.", "Los demás siguen el ruido de sus pasos."], "Cuida de uma cidade que já caiu.": ["Looks after a city that already fell.", "Cuida una ciudad que ya cayó."], "Fez do apocalipse um ofício.": ["Made the apocalypse a trade.", "Hizo del apocalipsis un oficio."], "Voltou para buscar os outros.": ["Went back for the others.", "Volvió a buscar a los demás."], "Já viu mais rounds que o servidor tem mapas.": ["Has seen more rounds than the server has maps.", "Ha visto más rondas que mapas tiene el servidor."], "Ali não passa zumbi. Nem o tempo.": ["No zombie gets past. Not even time.", "Por ahí no pasa ni un zombi. Ni el tiempo."], "Quando o eclipse chega, é ele quem decide.": ["When the eclipse comes, they decide.", "Cuando llega el eclipse, decide él."], "Ranking": ["Ranking", "Ranking"], "Hierarquia": ["Ranks", "Rangos"], "Nível": ["Level", "Nivel"], "nível": ["level", "nivel"], "níveis": ["levels", "niveles"], "Infectou": ["Infections", "Infectó"], "Fugas": ["Escapes", "Fugas"], "Frags": ["Frags", "Frags"], "Jogador": ["Player", "Jugador"], "Início": ["First", "Inicio"], "« Anterior": ["« Previous", "« Anterior"], "Próxima »": ["Next »", "Siguiente »"], "Fim": ["Last", "Fin"], "agora há pouco": ["just now", "hace un momento"], "há %d min": ["%d min ago", "hace %d min"], "há %d h": ["%d h ago", "hace %d h"], "O ranking ainda não foi enviado pelo servidor de jogo.": ["The game server has not sent the ranking yet.", "El servidor de juego aún no ha enviado el ranking."], "com “%s” no nome": ["with “%s” in the name", "con “%s” en el nombre"], "nessa patente": ["in this rank", "en este rango"], "Ninguém %s.": ["Nobody %s.", "Nadie %s."], "Confira a grafia ou tente só um pedaço do nome.": ["Check the spelling or try part of the name.", "Revisa cómo se escribe o prueba solo una parte del nombre."], "Ranking vazio por enquanto.": ["The ranking is empty for now.", "El ranking está vacío por ahora."], "Limpar": ["Clear", "Limpiar"], "Buscar jogador": ["Find player", "Buscar jugador"], "Filtrando pela patente <b>%s</b>.": ["Filtering by rank <b>%s</b>.", "Filtrando por el rango <b>%s</b>."], "%d jogador(es) encontrado(s).": ["%d player(s) found.", "%d jugador(es) encontrado(s)."], "Clique em um nome para abrir a ficha do jogador.": ["Click a name to open the player's card.", "Haz clic en un nombre para abrir la ficha del jugador."], "Online agora": ["Online now", "En línea ahora"], "Jogadores cadastrados": ["Registered players", "Jugadores registrados"], "Atualizado": ["Updated", "Actualizado"], "Mostrando %s a %s de %s. Página %s de %s.%s": ["Showing %s to %s of %s. Page %s of %s.%s", "Mostrando %s a %s de %s. Página %s de %s.%s"], " Por enquanto a lista traz só os %d melhores.": [" For now the list only has the top %d.", " Por ahora la lista solo trae los %d mejores."], "Nível %d": ["Level %d", "Nivel %d"], "Níveis %d a %d": ["Levels %d to %d", "Niveles %d a %d"], "%d no ranking": ["%d in ranking", "%d en el ranking"], "você está aqui": ["you are here", "estás aquí"], "Cada patente cobre uma faixa de níveis. Suba de nível e a insígnia muda sozinha. Toque em “no ranking” para ver quem já chegou lá.": ["Each rank covers a range of levels. Level up and the insignia changes on its own. Tap “in ranking” to see who got there.", "Cada rango cubre un tramo de niveles. Sube de nivel y la insignia cambia sola. Toca “en el ranking” para ver quién llegó."], "Próxima patente: <b>%s</b>, no nível %d (faltam %d %s).": ["Next rank: <b>%s</b>, at level %d (%d %s to go).", "Próximo rango: <b>%s</b>, en el nivel %d (faltan %d %s)."], "Patente máxima. Não há mais degraus.": ["Highest rank. No more steps.", "Rango máximo. No hay más escalones."], "Experiência: %s de %s (%d%% para o próximo nível)": ["Experience: %s of %s (%d%% to the next level)", "Experiencia: %s de %s (%d%% para el próximo nivel)"], "Experiência: %s": ["Experience: %s", "Experiencia: %s"], "nível %s  |  tempo de jogo: %s": ["level %s  |  play time: %s", "nivel %s  |  tiempo de juego: %s"], " de ": [" of ", " de "], "Posição no ranking": ["Ranking position", "Puesto en el ranking"], "Moedas": ["Coins", "Monedas"], "Patente": ["Rank", "Rango"], "Foi infectado": ["Times infected", "Fue infectado"], "Mortes": ["Deaths", "Muertes"], "Frags por morte": ["Frags per death", "Frags por muerte"], "Infectou por vez infectado": ["Infections per time infected", "Infectó por vez infectado"], "XP que falta no nível": ["XP left in this level", "XP que falta en el nivel"], "Para a próxima patente": ["To the next rank", "Para el próximo rango"], "CONTA %s": ["ACCOUNT %s", "CUENTA %s"], "VISITANTE": ["GUEST", "INVITADO"], "vitalício": ["lifetime", "de por vida"], "até ": ["until ", "hasta "], "Meu lugar no ranking": ["My place in ranking", "Mi puesto en el ranking"], "Ficha gerada às %s. Para atualizar, digite /perfil de novo no jogo.": ["Card generated at %s. To refresh, type /profile in game again.", "Ficha generada a las %s. Para actualizar, escribe /perfil otra vez en el juego."], "Perfil - ": ["Profile - ", "Perfil - "], "Ficha - ": ["Player - ", "Ficha - "], "#%d NO RANKING": ["#%d IN RANKING", "#%d EN EL RANKING"], "« Voltar ao ranking": ["« Back to ranking", "« Volver al ranking"], "Dados do ranking %s. Moedas e VIP só aparecem no seu próprio perfil (/perfil).": ["Ranking data %s. Coins and VIP only show on your own profile (/profile).", "Datos del ranking %s. Monedas y VIP solo aparecen en tu propio perfil (/perfil)."], "Conta": ["Account", "Cuenta"], "Conta - ": ["Account - ", "Cuenta - "], "Lembrar neste computador (entrar sozinho nas próximas vezes)": ["Remember this computer (log in automatically next time)", "Recordar en este equipo (entrar solo las próximas veces)"], "Pode fechar esta janela (botao OK). Seus dados serao carregados no jogo em instantes.": ["You can close this window (OK button). Your data will load in game shortly.", "Puedes cerrar esta ventana (botón OK). Tus datos se cargarán en el juego en instantes."], "Já tenho conta": ["I have an account", "Ya tengo cuenta"], "Criar conta": ["Create account", "Crear cuenta"], "Nick da conta": ["Account nick", "Nick de la cuenta"], "Senha": ["Password", "Contraseña"], "Entrar": ["Log in", "Entrar"], "Nick da conta (3 a 20: letras, números, _ . -)": ["Account nick (3 to 20: letters, numbers, _ . -)", "Nick de la cuenta (3 a 20: letras, números, _ . -)"], "Senha (6 a 32 caracteres)": ["Password (6 to 32 characters)", "Contraseña (6 a 32 caracteres)"], "Repita a senha": ["Repeat the password", "Repite la contraseña"], "Seu progresso atual (nível, XP e moedas) passa para a conta.": ["Your current progress (level, XP and coins) moves to the account.", "Tu progreso actual (nivel, XP y monedas) pasa a la cuenta."], "Jogador no servidor: <b>%s</b>  |  A senha é processada no seu computador antes do envio.": ["Player on server: <b>%s</b>  |  Your password is processed on your computer before sending.", "Jugador en el servidor: <b>%s</b>  |  La contraseña se procesa en tu equipo antes de enviarse."], "Calculando...": ["Calculating...", "Calculando..."], "Erro no navegador. Tente novamente.": ["Browser error. Try again.", "Error del navegador. Inténtalo de nuevo."], "Nick invalido: 3 a 20 letras, numeros, _ . ou - (sem espacos).": ["Invalid nick: 3 to 20 letters, numbers, _ . or - (no spaces).", "Nick no válido: de 3 a 20 letras, números, _ . o - (sin espacios)."], "Senha invalida: 6 a 32 caracteres, sem espacos e sem aspas, ; \\ ` ~": ["Invalid password: 6 to 32 characters, no spaces or quotes, ; \\ ` ~", "Contraseña no válida: 6 a 32 caracteres, sin espacios ni comillas, ; \\ ` ~"], "Senha invalida: use 6 a 32 caracteres, sem espacos e sem aspas, ; \\ ` ~": ["Invalid password: use 6 to 32 characters, no spaces or quotes, ; \\ ` ~", "Contraseña no válida: usa 6 a 32 caracteres, sin espacios ni comillas, ; \\ ` ~"], "As senhas nao conferem.": ["Passwords do not match.", "Las contraseñas no coinciden."], "A senha nao pode ser igual ao nick.": ["The password cannot be the same as the nick.", "La contraseña no puede ser igual al nick."], "Dados invalidos. Tente novamente.": ["Invalid data. Try again.", "Datos no válidos. Inténtalo de nuevo."], "Digite a senha.": ["Enter the password.", "Escribe la contraseña."], "Muitos cadastros deste IP. Tente mais tarde.": ["Too many sign-ups from this IP. Try later.", "Demasiados registros desde esta IP. Inténtalo más tarde."], "Esse nick ja esta em uso. Escolha outro.": ["That nick is taken. Choose another.", "Ese nick ya está en uso. Elige otro."], "Conta <b>%s</b> criada! Seu progresso agora pertence a ela.": ["Account <b>%s</b> created! Your progress now belongs to it.", "¡Cuenta <b>%s</b> creada! Tu progreso ahora le pertenece."], " Sua Steam foi vinculada: nas proximas vezes voce entra automaticamente.": [" Your Steam was linked: next time you log in automatically.", " Tu Steam quedó vinculada: las próximas veces entrarás automáticamente."], " Este computador foi lembrado: nas proximas vezes voce entra sozinho.": [" This computer was remembered: next time you log in automatically.", " Este equipo quedó recordado: las próximas veces entrarás solo."], " Nas proximas vezes, use /conta no jogo para entrar.": [" Next time, use /account in game to log in.", " Las próximas veces, usa /cuenta en el juego para entrar."], "Muitas tentativas erradas. Tente de novo em %d min.": ["Too many failed attempts. Try again in %d min.", "Demasiados intentos fallidos. Prueba de nuevo en %d min."], "Nick ou senha incorretos.": ["Wrong nick or password.", "Nick o contraseña incorrectos."], "Login feito na conta <b>%s</b>.": ["Logged into account <b>%s</b>.", "Sesión iniciada en la cuenta <b>%s</b>."], "Servidor de contas no ar.": ["Account server is online.", "Servidor de cuentas en línea."], "Jogador não encontrado": ["Player not found", "Jugador no encontrado"], "Esse jogador não está mais na lista. Volte e busque de novo.": ["That player is no longer listed. Go back and search again.", "Ese jugador ya no está en la lista. Vuelve y busca de nuevo."], "Aguarde": ["Please wait", "Espera"], "Muitas tentativas. Aguarde alguns minutos.": ["Too many attempts. Wait a few minutes.", "Demasiados intentos. Espera unos minutos."], "Perfil indisponivel": ["Profile unavailable", "Perfil no disponible"], "Perfil expirado. Digite /perfil no jogo para gerar outro.": ["Profile expired. Type /profile in game for a new one.", "Perfil caducado. Escribe /perfil en el juego para generar otro."], "Ticket invalido": ["Invalid ticket", "Ticket no válido"], "Ticket invalido. Digite /conta no jogo para gerar outro.": ["Invalid ticket. Type /account in game for a new one.", "Ticket no válido. Escribe /cuenta en el juego para generar otro."], "Este ticket ja foi concluido (conta <b>%s</b>).": ["This ticket was already used (account <b>%s</b>).", "Este ticket ya se completó (cuenta <b>%s</b>)."], "Ticket expirado": ["Ticket expired", "Ticket caducado"], "Ticket expirado. Digite /conta no jogo para gerar outro.": ["Ticket expired. Type /account in game for a new one.", "Ticket caducado. Escribe /cuenta en el juego para generar otro."], "Nao encontrado": ["Not found", "No encontrado"], "Pagina nao encontrada.": ["Page not found.", "Página no encontrada."], "Erro": ["Error", "Error"], "Requisicao grande demais.": ["Request too large.", "Solicitud demasiado grande."], "Ticket invalido, usado ou expirado. Digite /conta no jogo para gerar outro.": ["Ticket invalid, used or expired. Type /account in game for a new one.", "Ticket no válido, usado o caducado. Escribe /cuenta en el juego para generar otro."], "Trocar senha": ["Change password", "Cambiar contraseña"], "Senha atual": ["Current password", "Contraseña actual"], "Nova senha (6 a 32 caracteres)": ["New password (6 to 32 characters)", "Nueva contraseña (6 a 32 caracteres)"], "Repita a nova senha": ["Repeat the new password", "Repite la nueva contraseña"], "« Voltar": ["« Back", "« Volver"], "Conta nao encontrada.": ["Account not found.", "Cuenta no encontrada."], "Conta <b>%s</b>": ["Account <b>%s</b>", "Cuenta <b>%s</b>"], "Esqueci a senha atual": ["I forgot my current password", "Olvidé mi contraseña actual"], "Esqueci minha senha": ["I forgot my password", "Olvidé mi contraseña"], "Sua Steam confirma que a conta <b>%s</b> e sua. Escolha uma nova senha.": ["Your Steam confirms account <b>%s</b> is yours. Choose a new password.", "Tu Steam confirma que la cuenta <b>%s</b> es tuya. Elige una nueva contraseña."], "Nova senha": ["New password", "Nueva contraseña"], "Sem Steam original, quem libera a nova senha e o administrador.": ["Without original Steam, the administrator issues the new password.", "Sin Steam original, el administrador entrega la nueva contraseña."], "Solicitar nova senha ao administrador": ["Ask the administrator for a new password", "Pedir una nueva contraseña al administrador"], "Muitas tentativas erradas. Aguarde alguns minutos.": ["Too many failed attempts. Wait a few minutes.", "Demasiados intentos fallidos. Espera unos minutos."], "Digite a senha atual.": ["Type your current password.", "Escribe tu contraseña actual."], "Senha atual incorreta.": ["Wrong current password.", "Contraseña actual incorrecta."], "Senha trocada. Os computadores lembrados foram esquecidos.": ["Password changed. Remembered computers were forgotten.", "Contraseña cambiada. Se olvidaron los equipos recordados."], "Senha trocada.": ["Password changed.", "Contraseña cambiada."], "Digite o nick da conta.": ["Type the account nickname.", "Escribe el nick de la cuenta."], "Muitos pedidos. Tente mais tarde.": ["Too many requests. Try later.", "Demasiadas solicitudes. Inténtalo más tarde."], "Pedido enviado": ["Request sent", "Solicitud enviada"], "Se a conta existir, o administrador vai receber o pedido. Fale com ele no Discord para receber a nova senha.": ["If the account exists, the administrator will get the request. Contact them on Discord to receive your new password.", "Si la cuenta existe, el administrador recibirá la solicitud. Habla con él en Discord para recibir tu nueva contraseña."], "<b>Atenção:</b> sua ID é compartilhada. A conta nova começa do zero.": ["<b>Warning:</b> your ID is shared. A new account starts from zero.", "<b>Atención:</b> tu ID es compartida. La cuenta nueva empieza desde cero."], "Conta <b>%s</b> criada! Ela comeca do zero, porque sua ID e compartilhada.": ["Account <b>%s</b> created! It starts from zero because your ID is shared.", "¡Cuenta <b>%s</b> creada! Empieza desde cero porque tu ID es compartida."], "Pagina invalida para este pedido.": ["Invalid page for this request.", "Página no válida para esta solicitud."], "Ticket expirado. Gere outro no jogo.": ["Ticket expired. Create another one in game.", "Ticket caducado. Genera otro en el juego."], "Carregando...": ["Loading...", "Cargando..."], "Ranking indisponível no momento.": ["Ranking unavailable right now.", "Ranking no disponible por ahora."], "Todas as patentes": ["All ranks", "Todos los rangos"]};
+var COL = {nivel: 2, frags: 5, infec: 6, fugas: 9}, PER = 10;
+var D = null, failed = false, app = document.getElementById("app"), st = {};
 
-  function $(id) { return document.getElementById(id); }
-  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function ago(ts) {
-    var s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
-    if (s < 90) return "agora ha pouco";
-    if (s < 5400) return "ha " + Math.round(s / 60) + " min";
-    return "ha " + Math.round(s / 3600) + " h";
+function readState() {
+  var p = new URLSearchParams(location.search), lg = (p.get("lg") || "").toLowerCase();
+  st = {lg: lg === "" || lg === "pt" || lg === "bp" ? "pt" : (lg === "es" ? "es" : "en"),
+        v: p.get("v") || "", j: p.get("j") || "", l: p.has("l") ? +p.get("l") : -1,
+        s: COL.hasOwnProperty(p.get("s")) ? p.get("s") : "nivel", q: (p.get("q") || "").slice(0, 32).trim(),
+        r: Math.min(RANKS.length, Math.max(0, parseInt(p.get("r"), 10) || 0)),
+        pg: Math.max(1, parseInt(p.get("pg"), 10) || 1), hl: p.get("hl") || ""};
+}
+function url(o) {
+  var p = new URLSearchParams();
+  if (st.lg !== "pt") p.set("lg", st.lg);
+  Object.keys(o).forEach(function (k) {
+    var v = o[k];
+    if (v === "" || (k === "r" && v === 0) || (k === "s" && v === "nivel") || (k === "pg" && v === 1)) return;
+    p.set(k, v);
+  });
+  return "?" + p.toString();
+}
+function topUrl(o) { return url(Object.assign({s: st.s, q: st.q, r: st.r, pg: 1, hl: st.hl}, o)); }
+function go(u) { history.pushState(null, "", u); readState(); draw(); window.scrollTo(0, 0); }
+
+/* tradutor e formatadores */
+function tr_(s) { return st.lg === "pt" || !STR[s] ? s : STR[s][st.lg === "en" ? 0 : 1]; }
+function fill(t, args) { return t.replace(/%([sd%])/g, function (m, c) { return c === "%" ? "%" : args.shift(); }); }
+function T(s) { return fill(tr_(s), Array.prototype.slice.call(arguments, 1)); }
+function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, st.lg === "en" ? "," : "."); }
+function ago(ts) {
+  var s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+  return s < 90 ? T("agora há pouco") : s < 5400 ? T("há %d min", Math.floor(s / 60)) : T("há %d h", Math.floor(s / 3600));
+}
+function playTime(s) {
+  if (s <= 0) return "-";
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? num(h) + " h " + (m < 10 ? "0" : "") + m + " min" : m + " min";
+}
+function rankIdx(level) {
+  for (var i = 0; i < RANKS.length; i++) if (level >= RANKS[i][0] && level <= RANKS[i][1]) return i;
+  return RANKS.length - 1;
+}
+
+/* DOM: todo texto entra como no de texto, nunca como HTML */
+function el(tag, attrs) {
+  var n = document.createElement(tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  for (var i = 2; i < arguments.length; i++) add(n, arguments[i]);
+  return n;
+}
+function add(n, c) {
+  if (Array.isArray(c)) c.forEach(function (x) { add(n, x); });
+  else if (c !== null && c !== undefined && c !== "") n.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+}
+/* frases com <b> do dicionario: separa as marcas ANTES de inserir os valores */
+function rich(s) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return tr_(s).split(/<\/?b>/).map(function (part, i) {
+    var x = fill(part, args);
+    return i % 2 ? el("b", null, x) : document.createTextNode(x);
+  });
+}
+function link(u, cls, content) { return el("a", {href: u, "class": cls || ""}, content); }
+function table(cls) {
+  var t = el("table", {"class": cls, cellspacing: "0", width: "100%"});
+  for (var i = 1; i < arguments.length; i++) add(t, arguments[i]);
+  return t;
+}
+function btnRow(items) { return table("", el("tr", null, items.map(function (b) { return el("td", {"class": "bc"}, link(b[1], "bt " + (b[2] || ""), b[0])); }))); }
+function sp() { return el("div", {"class": "sp"}); }
+function img(i, size) {
+  var px = {s: 40, m: 64, l: 104}[size];
+  return el("img", {src: "static/r" + (i < 9 ? "0" : "") + (i + 1) + "_" + size + ".png", width: px, height: px, alt: ""});
+}
+function tile(label, value, cls) { return el("td", {"class": "tile " + (cls || "")}, el("div", {"class": "k"}, label), el("div", {"class": "v"}, value)); }
+
+/* ranking */
+function sorted(key) {
+  var c = COL[key], a = D.players.slice();
+  if (key !== "nivel") a.sort(function (x, y) { return y[c] - x[c] || x.pos - y.pos; });
+  a.forEach(function (p, i) { p.spos = i + 1; });
+  return a;
+}
+function pageTop() {
+  var needle = st.q.toLowerCase(), rk = st.r ? RANKS[st.r - 1] : null;
+  var list = sorted(st.s).filter(function (p) {
+    return (!needle || p[1].toLowerCase().indexOf(needle) >= 0) && (!rk || (p[2] >= rk[0] && (st.r === RANKS.length || p[2] <= rk[1])));
+  });
+  var found = list.length, pages = Math.max(1, Math.ceil(found / PER)), pg = Math.min(st.pg, pages);
+  var chunk = list.slice((pg - 1) * PER, pg * PER);
+  var pod = st.s === "nivel" && !st.q && !st.r && pg === 1 && found >= 3 ? chunk.splice(0, 3) : [];
+  var out = [];
+  out.push(table("g", el("tr", null,
+    tile(T("Online agora"), [num(D.online), el("small", null, " / " + num(D.max))], "rd w3"),
+    tile(T("Jogadores cadastrados"), num(D.total), "hi w3"),
+    tile(T("Atualizado"), el("span", {style: "font-size:15px"}, ago(D.updated)), "w3"))));
+
+  var input = el("input", {"class": "q", type: "text", maxlength: "24", value: st.q, "aria-label": T("Buscar jogador")});
+  var sel = el("select", {"class": "q"}, el("option", {value: "0"}, T("Todas as patentes")),
+    RANKS.map(function (r, i) { return el("option", {value: i + 1}, T(r[2])); }));
+  sel.value = st.r;
+  sel.onchange = function () { sel.blur(); go(topUrl({r: +sel.value})); };
+  var form = el("form", {autocomplete: "off"}, table("", el("tr", null, el("td", null, input),
+    el("td", {width: "1%"}, el("input", {"class": "go", type: "submit", value: T("Buscar jogador")})),
+    st.q || st.r ? el("td", {width: "1%", style: "padding-left:4px"}, link(topUrl({q: "", r: 0}), "bt sm", T("Limpar"))) : null)), sel);
+  form.onsubmit = function (ev) { ev.preventDefault(); input.blur(); go(topUrl({q: input.value.trim()})); };
+  out.push(form, el("div", {"class": "s", style: "margin:8px 0 0 0"},
+    st.r ? rich("Filtrando pela patente <b>%s</b>.", T(RANKS[st.r - 1][2])) :
+    st.q ? T("%d jogador(es) encontrado(s).", found) : T("Clique em um nome para abrir a ficha do jogador.")), sp());
+
+  if (pod.length) out.push(table("pod", el("tr", null, [pod[1], pod[0], pod[2]].map(function (p) {
+    var i = rankIdx(p[2]);
+    return el("td", {"class": "pd p" + p.spos, width: "33%"}, el("div", {"class": "pos"}, p.spos + "º"), img(i, p.spos === 1 ? "l" : "m"),
+      el("div", {style: "margin-top:6px"}, link(url({j: p[0]}), "who", p[1])), el("div", {"class": "sub"}, T(RANKS[i][2])),
+      el("div", {style: "margin-top:4px"}, T("Nível") + " ", el("b", null, p[2])));
+  }))));
+
+  function th(key, label) {
+    return el("th", key === st.s ? {"class": "on"} : null, key ? link(topUrl({s: key}), "", label + (key === st.s ? " ▼" : "")) : label);
   }
-  function cell(tr, text, cls) {
-    var td = document.createElement("td");
-    td.textContent = text;            // textContent: nunca interpreta HTML (nome de jogador e dado nao confiavel)
-    if (cls) td.className = cls;
-    tr.appendChild(td);
+  var rows = chunk.map(function (p, n) {
+    var i = rankIdx(p[2]), u = url({j: p[0]});
+    function cell(key, c) { return el("td", {"class": key === st.s ? "so" : "st"}, num(p[c])); }
+    var row = el("tr", {"class": st.hl && p[1].toLowerCase() === st.hl.toLowerCase() ? "hl" : (n % 2 ? "z" : ""), style: "cursor:pointer"},
+      el("td", {"class": "ps"}, p.spos), el("td", {"class": "pl"}, link(u, "", img(i, "s"))),
+      el("td", {"class": "nm"}, link(u, "", p[1]), el("div", {"class": "sub"}, T(RANKS[i][2]))),
+      cell("nivel", 2), cell("", 3), cell("frags", 5), cell("infec", 6), cell("fugas", 9));
+    row.onclick = function (ev) { if (!ev.target.closest("a")) go(u); };
+    return row;
+  });
+  if (!found) rows = el("tr", null, el("td", {colspan: "8", style: "padding:18px"},
+    st.q || st.r ? [T("Ninguém %s.", st.q ? T("com “%s” no nome", st.q) : T("nessa patente")), el("br"),
+      el("span", {"class": "sub"}, T("Confira a grafia ou tente só um pedaço do nome."))] : T("Ranking vazio por enquanto.")));
+  out.push(el("div", {"class": "scroll"}, table("r", el("tr", null, el("th", {colspan: "3"}, T("Jogador")),
+    th("nivel", T("Nível")), th(null, "XP"), th("frags", "Frags"), th("infec", T("Infectou")), th("fugas", T("Fugas"))), rows)));
+
+  if (pages > 1) {
+    var lo = Math.max(1, pg - 2), hi = Math.min(pages, pg + 2), items = [];
+    var push = function (label, n, cls) { items.push([label, topUrl({pg: n}), cls]); };
+    if (lo > 1) push(T("Início"), 1);
+    if (pg > 1) push(T("« Anterior"), pg - 1);
+    for (var n = lo; n <= hi; n++) push(String(n), n, n === pg ? "on" : "");
+    if (pg < pages) push(T("Próxima »"), pg + 1);
+    if (hi < pages) push(T("Fim"), pages);
+    out.push(sp(), btnRow(items));
   }
+  if (found) out.push(el("div", {"class": "d"}, T("Mostrando %s a %s de %s. Página %s de %s.%s", num((pg - 1) * PER + 1),
+    num(Math.min(found, pg * PER)), num(found), num(pg), num(pages),
+    D.full ? "" : T(" Por enquanto a lista traz só os %d melhores.", D.players.length))));
+  return out;
+}
 
-  function render(d) {
-    $("srv").textContent = d.server || "Ranking";
-    $("info").textContent = "Atualizado " + ago(d.updated) + " | Online: " + d.online + "/" + d.max + " | Jogadores no ranking: " + num(d.total);
+/* hierarquia */
+function pageRanks() {
+  var mine = st.l >= 0 ? rankIdx(st.l) : -1, count = RANKS.map(function () { return 0; });
+  D.players.forEach(function (p) { count[rankIdx(p[2])]++; });
+  var rows = RANKS.map(function (r, i) {
+    return el("tr", {"class": i === mine ? "me" : ""},
+      el("td", {"class": "ic", style: "border-left:5px solid " + ACCENT[i]}, img(i, "m")),
+      el("td", null, i === mine ? [el("span", {"class": "tag a"}, T("você está aqui")), " "] : null,
+        el("b", {style: "font-size:14px;color:#f1e8d2"}, T(r[2])),
+        el("div", {"class": "lv"}, r[0] === r[1] ? T("Nível %d", r[0]) : T("Níveis %d a %d", r[0], r[1])),
+        el("div", {"class": "fr"}, T(r[3]))),
+      el("td", {width: "1%", align: "right", style: "white-space:nowrap"},
+        count[i] ? link(url({r: i + 1}), "bt sm", T("%d no ranking", count[i])) : null));
+  }).reverse();
+  return [el("div", {"class": "s"}, T("Cada patente cobre uma faixa de níveis. Suba de nível e a insígnia muda sozinha. Toque em “no ranking” para ver quem já chegou lá.")), table("hr", rows)];
+}
 
-    var t = document.createElement("table");
-    var head = document.createElement("tr");
-    var cols = ["#", "Jogador", "Nivel", "XP", "Mortes zumbi", "Infeccoes", "Mortes", "Infectado", "Fugas"];
-    for (var i = 0; i < cols.length; i++) { var th = document.createElement("th"); th.textContent = cols[i]; head.appendChild(th); }
-    t.appendChild(head);
+/* ficha */
+function pagePlayer(p) {
+  var name = p[1], level = p[2], xp = p[3], mx = p[4], kills = p[5], inf = p[6], deaths = p[7], infected = p[8], esc = p[9];
+  var i = rankIdx(level), rname = T(RANKS[i][2]), next = RANKS[i + 1];
+  var pct = mx > 0 ? Math.max(0, Math.min(100, Math.floor(xp * 100 / mx))) : 0;
+  var falta = next ? Math.max(1, next[0] - level) : 0;
+  var lv = function (n) { return n === 1 ? T("nível") : T("níveis"); };
+  var bar = mx > 0 ? table("xp", el("tr", null,
+    pct > 0 ? el("td", {"class": "xf", width: pct + "%"}, "\u00a0") : null, pct < 100 ? el("td", {"class": "xe"}, "\u00a0") : null)) : null;
+  var track = table("tr", el("tr", null, RANKS.map(function (r, k) {
+    return el("td", {"class": "tk " + (k === i ? "nw" : k < i ? "dn" : ""), title: T(r[2])}, "\u00a0");
+  })));
+  var head = table("plate",
+    el("tr", null, el("td", {"class": "ic", style: "border-left:5px solid " + ACCENT[i] + ";padding:10px"}, img(i, "l")),
+      el("td", {style: "padding:10px 14px"}, el("div", null, el("span", {"class": "tag"}, T("#%d NO RANKING", p.pos))), el("p", {"class": "pn"}, name),
+        el("div", {"class": "pt", style: "color:" + ACCENT[i]}, el("b", null, rname), " \u00a0",
+          el("span", {style: "color:#e4dac3"}, T("nível %s \u00a0|\u00a0 tempo de jogo: %s", num(level), playTime(p[10])))),
+        el("div", {"class": "fr"}, T(RANKS[i][3])))),
+    el("tr", null, el("td", {colspan: "2", style: "padding:0 14px 12px 14px"},
+      el("div", {"class": "k", style: "margin-top:10px"}, mx > 0 ? T("Experiência: %s de %s (%d%% para o próximo nível)", num(xp), num(mx), pct) : T("Experiência: %s", num(xp))),
+      bar, el("div", {style: "margin-top:10px"}, track),
+      el("div", {"class": "d", style: "margin-top:5px"}, next ? rich("Próxima patente: <b>%s</b>, no nível %d (faltam %d %s).", T(next[2]), next[0], falta, lv(falta)) : T("Patente máxima. Não há mais degraus.")))));
+  var grid = table("g",
+    el("tr", null, tile(T("Posição no ranking"), ["#" + num(p.pos), el("small", null, T(" de ") + num(D.total))], "hi"), tile(T("Nível"), num(level), "hi"),
+      tile(T("Fugas"), num(esc), "hi"), tile(T("Patente"), el("span", {style: "font-size:14px"}, rname), "hi")),
+    el("tr", null, tile("Frags", num(kills)), tile(T("Infectou"), num(inf), "rd"), tile(T("Foi infectado"), num(infected), "rd"), tile(T("Mortes"), num(deaths))),
+    el("tr", null, tile(T("Frags por morte"), (kills / Math.max(1, deaths)).toFixed(2)),
+      tile(T("Infectou por vez infectado"), (inf / Math.max(1, infected)).toFixed(2)),
+      tile(T("XP que falta no nível"), mx > 0 ? num(Math.max(0, mx - xp)) : "-"),
+      tile(T("Para a próxima patente"), next ? (next[0] - level) + " " + lv(next[0] - level) : "-")));
+  return [head, sp(), grid, sp(),
+    btnRow([[T("« Voltar ao ranking"), url({pg: Math.floor((p.pos - 1) / PER) + 1, hl: name}), "pr"], [T("Hierarquia"), url({v: "hier", l: level})]]),
+    el("div", {"class": "d"}, T("Dados do ranking %s. Moedas e VIP só aparecem no seu próprio perfil (/perfil).", ago(D.updated)))];
+}
 
-    for (var j = 0; j < d.top.length; j++) {
-      var p = d.top[j], tr = document.createElement("tr");
-      if (j === 0) tr.className = "t1";
-      cell(tr, p.rank);
-      cell(tr, p.name, "n");
-      cell(tr, p.level);
-      cell(tr, num(p.xp));
-      cell(tr, num(p.kills));
-      cell(tr, num(p.infects));
-      cell(tr, num(p.deaths));
-      cell(tr, num(p.infected));
-      cell(tr, num(p.escapes));
-      t.appendChild(tr);
-    }
-    var out = $("out");
-    out.className = "";
-    out.innerHTML = "";
-    out.appendChild(t);
-  }
+function draw() {
+  var view = st.j ? "perfil" : st.v === "hier" ? "hier" : "top";
+  var sfx = st.lg === "pt" ? "" : "_" + st.lg;
+  var player = D && st.j ? D.players.filter(function (p) { return p[0] === st.j; })[0] : null;
+  document.documentElement.lang = st.lg === "pt" ? "pt-BR" : st.lg;
+  document.title = (player ? T("Ficha - ") + player[1] : T(view === "hier" ? "Hierarquia" : "Ranking")) + (D ? " - " + D.server : "");
+  var langs = el("div", {"class": "langs"}, ["pt", "en", "es"].map(function (l) {
+    var p = new URLSearchParams(location.search);
+    if (l === "pt") p.delete("lg"); else p.set("lg", l);
+    return link("?" + p.toString(), st.lg === l ? "on" : "", l.toUpperCase());
+  }));
+  var body;
+  if (!D) body = el("div", {"class": failed ? "err" : "s"}, T(failed ? "Ranking indisponível no momento." : "Carregando..."));
+  else if (view === "hier") body = pageRanks();
+  else if (view === "top") body = pageTop();
+  else body = player ? pagePlayer(player) : [el("div", {"class": "err"}, T("Esse jogador não está mais na lista. Volte e busque de novo.")), btnRow([[T("« Voltar ao ranking"), url({}), "pr"]])];
+  app.textContent = "";
+  add(app, [langs, el("img", {"class": "ban", src: "static/banner_" + view + sfx + ".jpg", alt: ""}),
+    el("div", {"class": "in"}, view === "perfil" ? null : [btnRow([[T("Ranking"), url({}), view === "top" ? "on" : ""], [T("Hierarquia"), url({v: "hier"}), view === "hier" ? "on" : ""]]), sp()], body)]);
+}
 
-  function fail(text) {
-    var out = $("out");
-    out.className = "msg err";
-    out.textContent = text;
-  }
+document.addEventListener("click", function (ev) {
+  var a = ev.target.closest("a");
+  if (!a || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || a.getAttribute("href").charAt(0) !== "?") return;
+  ev.preventDefault();
+  go(a.getAttribute("href"));
+});
+window.addEventListener("popstate", function () { readState(); draw(); });
 
-  function load() {
-    var x = new XMLHttpRequest();
-    x.open("GET", URL + "?t=" + Date.now(), true);
-    x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
-      if (x.status !== 200) { fail("Ranking indisponivel no momento."); return; }
-      try { render(JSON.parse(x.responseText)); }
-      catch (e) { fail("Ranking indisponivel no momento."); }
-    };
-    x.send(null);
-  }
-
-  load();
-  setInterval(load, REFRESH_MS);
+function load() {
+  fetch(DATA_URL + "?t=" + Date.now(), {cache: "no-store"}).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (d) {
+    d.players.forEach(function (p, i) { p.pos = i + 1; p[1] = String(p[1]); });
+    D = d;
+    var a = document.activeElement;     // nao apaga o que a pessoa esta digitando
+    if (!a || (a.tagName !== "INPUT" && a.tagName !== "SELECT")) draw();
+  }).catch(function () { if (!D) { failed = true; draw(); } });
+}
+readState(); draw(); load(); setInterval(load, 60000);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
